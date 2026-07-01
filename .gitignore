@@ -1,0 +1,56 @@
+# Dependencies
+node_modules/
+__pycache__/
+*.pyc
+
+# Virtual envs
+.venv/
+venv/
+env/
+
+# Environment / secrets
+.env
+*.pem
+*.key
+secrets.json
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Build artifacts
+dist/
+build/
+*.egg-info/
+*.egg/
+*.pyo
+*.pyd
+.Python
+
+# Python tooling
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+
+# Data / generated indexes (regenerated via --rebuild-index)
+data/.chromadb/
+data/.bm25_cache/
+data/.index_manifest.json
+
+# Generated output
+support_tickets/output.csv
+
+# Logs
+*.log
+log.txt

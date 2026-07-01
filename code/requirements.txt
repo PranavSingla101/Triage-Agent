@@ -1,0 +1,49 @@
+# LLM providers
+openai==1.51.0
+
+# Orchestration
+langgraph==0.2.34
+langchain-core==0.3.5
+
+# Embeddings (local — BAAI/bge-small-en-v1.5)
+sentence-transformers==3.1.1
+
+# Vector store
+chromadb==0.5.5
+
+# Sparse retrieval
+rank-bm25==0.2.2
+
+# Data & config
+pandas==2.2.2
+python-dotenv==1.0.1
+
+# Frontmatter parsing
+pyyaml==6.0.2
+
+# Structured outputs / validation
+pydantic==2.9.2
+pydantic-settings==2.5.2
+
+# CLI
+typer==0.12.5
+
+# NLP utilities
+langdetect==1.0.9
+
+# General
+numpy==1.26.4
+
+# Utilities
+orjson==3.10.7
+tqdm==4.66.5
+scikit-learn==1.5.1
+
+# Gemini (query rewriter)
+google-generativeai==0.8.6
+
+# NER for PII detection
+spacy==3.7.6
+
+# Stop-word fallback for query rewriter
+nltk==3.9.1

@@ -4,8 +4,9 @@ import logging
 import pickle
 
 import numpy as np
+from chromadb.api.types import IncludeEnum
 
-from agent.kb.ingestion import COLLECTION_MAP, embed_texts, get_collection
+from agent.kb.ingestion import embed_texts, get_collection
 from agent.utils.config import BM25_CACHE_DIR
 
 logger = logging.getLogger(__name__)
@@ -60,12 +61,17 @@ def vector_search(
         result = collection.query(
             query_embeddings=[query_vector],
             n_results=top_k,
-            include=["documents", "metadatas", "distances", "embeddings"],
+            include=[
+                IncludeEnum.documents,
+                IncludeEnum.metadatas,
+                IncludeEnum.distances,
+                IncludeEnum.embeddings,
+            ],
         )
-        documents = result["documents"][0]
-        metadatas = result["metadatas"][0]
-        distances = result["distances"][0]
-        embeddings = result["embeddings"][0]
+        documents = (result["documents"] or [[]])[0]
+        metadatas = (result["metadatas"] or [[]])[0]
+        distances = (result["distances"] or [[]])[0]
+        embeddings = (result["embeddings"] or [[]])[0]
 
         results = []
         for doc, meta, dist, emb in zip(documents, metadatas, distances, embeddings):

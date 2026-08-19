@@ -112,9 +112,19 @@ def classify(state: TicketState) -> TicketState:
             ],
             response_format=ClassificationOutput,
         )
-        result: ClassificationOutput = completion.choices[0].message.parsed
+        result: ClassificationOutput | None = completion.choices[0].message.parsed
+
+        if result is None:
+            refusal = completion.choices[0].message.refusal
+            raise ValueError(f"model returned no structured output (refusal={refusal!r})")
 
     except Exception as exc:
+        # WHY: a classifier failure (API error, refusal, empty parse) is not a legitimate
+        # low-confidence classification — it means we have no signal at all. Forcing
+        # escalation here (rather than relying on the downstream soft confidence rule,
+        # which only fires when risk_level == "high") guarantees the ticket is routed to
+        # a human instead of silently falling through to generate() as an ordinary,
+        # if uncertain, "general_question".
         logger.error("Classifier failed: %s", exc)
         return {
             **state,
@@ -123,6 +133,8 @@ def classify(state: TicketState) -> TicketState:
             "classification_confidence": 0.0,
             "justification":             f"Classifier error: {type(exc).__name__}",
             "language":                  state.get("language") or "en",
+            "should_escalate":           True,
+            "escalation_reason":         "classifier_failure",
         }
 
     logger.info(

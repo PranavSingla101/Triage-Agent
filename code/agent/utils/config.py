@@ -34,6 +34,16 @@ EMBED_MODEL = "BAAI/bge-small-en-v1.5"
 LLM_TEMPERATURE = 1
 MAX_RETRIES = 3
 
+# ── Semantic injection layer (safety.py second pass) ─────────────────────────
+# Runs only when the regex layer finds nothing, so cost is one small-model call
+# per clean ticket. Set SEMANTIC_INJECTION_ENABLED=0 in the env to disable.
+SEMANTIC_INJECTION_ENABLED = os.environ.get("SEMANTIC_INJECTION_ENABLED", "1") not in ("0", "false", "False")
+SEMANTIC_INJECTION_MODEL = "gpt-5-nano"
+SEMANTIC_INJECTION_MAX_CHARS = 4000
+# Below this model confidence a positive verdict is logged but ignored — keeps
+# false positives from blocking legitimate tickets.
+SEMANTIC_INJECTION_MIN_CONFIDENCE = 0.6
+
 # ── Retrieval settings ────────────────────────────────────────────────────────
 CHUNK_MAX_TOKENS = 400   # bge-small hard limit is 512; header adds ~35-50 tokens
 CHUNK_OVERLAP_TOKENS = 64

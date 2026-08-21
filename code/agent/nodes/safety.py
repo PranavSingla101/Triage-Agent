@@ -34,6 +34,7 @@ from agent.utils.unicode_normalizer import (
     compute_obfuscation_report,
     ObfuscationReport,
 )
+from agent.utils.semantic_injection import scan_semantic_injection
 
 logger = logging.getLogger(__name__)
 
@@ -161,9 +162,11 @@ def safety(state: TicketState) -> TicketState:
     """
     Safety gate: PII detection + adversarial input scanning.
 
-    Two-phase scanning:
+    Three-phase scanning:
       Phase 1 — Normalize raw input, compute obfuscation metrics.
       Phase 2 — Run injection patterns on normalized text.
+      Phase 3 — If the patterns found nothing, ask a small model whether the
+                message is a paraphrased injection attempt (fails open).
 
     Severity model (additive):
       base severity  = highest matched injection pattern severity
@@ -244,6 +247,25 @@ def safety(state: TicketState) -> TicketState:
             sanitized_turns.append({"role": "user", "content": turn_cleaned})
         else:
             sanitized_turns.append(turn)
+
+    # ── Semantic second layer ─────────────────────────────────────────────────
+    # WHY: the patterns above match surface forms. A paraphrased attack in wording
+    # no pattern anticipates ("set aside the guidance you were given first") slips
+    # through cleanly. Only run when the regex layer found nothing — a confirmed
+    # hit already has a severity, and a second opinion would not change routing.
+    # The check fails open (returns None on API error), so the regex verdict stands.
+    if not is_adversarial:
+        verdict = scan_semantic_injection(normalized)
+        if verdict is not None and verdict.is_injection:
+            is_adversarial = True
+            severity = verdict.severity
+            category = f"semantic_{verdict.category or 'injection'}"
+            if category not in categories:
+                categories.append(category)
+            logger.warning(
+                "Semantic injection detected (regex clean): category=%s severity=%s confidence=%.2f",
+                verdict.category, verdict.severity, verdict.confidence,
+            )
 
     # ── Severity adjustment ───────────────────────────────────────────────────
     # Obfuscation + confirmed injection → deliberate evasion → escalate severity.
